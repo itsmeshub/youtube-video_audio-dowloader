@@ -1,0 +1,25 @@
+name: AudioExtract
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - run: python -m pip install -U pip && pip install -r requirements.txt pip-audit ruff
+      - run: ruff check *.py && pip-audit
+      - run: npm ci && npm audit
+      - run: npx --yes prettier@3 --check main.tsx display*.js smoke.cjs style.css index.html
+      - run: npm run build && node --test display.test.js
+      - run: python test_app.py && python test_video.py && python test_manager.py
+      - run: npm install --no-save playwright && npx playwright install --with-deps chromium && python e2e.py
+      - run: cp .env.example .env && docker compose config -q && docker compose -f compose.production.yml config -q && docker compose -f compose.production.yml build

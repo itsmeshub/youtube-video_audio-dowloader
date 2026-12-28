@@ -1,0 +1,15 @@
+**
+!package*.json
+!index.html
+!display.js
+!tsconfig.json
+!main.tsx
+!style.css
+!vite.config.js
+!public/
+!public/**
+!nginx.conf
+!requirements.txt
+!server.py
+!media.py
+!downloader.py

@@ -1,0 +1,15 @@
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+    init: true
+    environment:
+      AE_DATA: /storage
+      AE_DOWNLOADS: /storage/downloads
+    volumes:
+      - local:/storage
+    ports:
+      - "127.0.0.1:8765:8765"
+volumes:
+  local:

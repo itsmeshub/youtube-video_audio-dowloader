@@ -1,0 +1,34 @@
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+    init: true
+    restart: unless-stopped
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    env_file: .env
+    environment:
+      AE_MODE: production
+      AE_DATA: /storage
+      AE_DOMAIN: ${AE_DOMAIN:?Set AE_DOMAIN}
+      HOME: /tmp
+    volumes:
+      - media:/storage
+    pids_limit: 256
+    mem_limit: 3g
+    cpus: 2
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile.frontend
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8080:8080"
+volumes:
+  media:
